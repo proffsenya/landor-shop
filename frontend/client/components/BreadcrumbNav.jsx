@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import {
   Breadcrumb,
   BreadcrumbList,
@@ -27,7 +27,7 @@ export default function BreadcrumbNav({ items }) {
                   </BreadcrumbPage>
                 ) : (
                   <BreadcrumbLink asChild>
-                    <Link to={item.to || "#"} className="text-gray-600 hover:text-[#6F2A2B]">
+                    <Link href={item.to || "#"} className="text-gray-600 hover:text-[#6F2A2B]">
                       {item.label}
                     </Link>
                   </BreadcrumbLink>

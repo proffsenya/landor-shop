@@ -1,5 +1,5 @@
 import { useEffect, useState, memo, useCallback } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { Heart, Check } from "lucide-react";
 import { HoverLift, StaggerItem } from "../utils/CatalogAnimations";
 import { ScalePulse, FadeSwitch } from "../utils/ActionAnimations";
@@ -383,7 +383,7 @@ const handleToggleFavorite = useCallback(async (e) => {
 
           {/* Переход по картинке */}
           <Link
-            to={productUrl}
+            href={productUrl}
             className="block focus:outline-none focus:ring-2 focus:ring-[#6F2A2B] rounded relative"
             aria-label={title || "Товар"}
           >
@@ -404,7 +404,7 @@ const handleToggleFavorite = useCallback(async (e) => {
         {/* Инфо-блок */}
         <div className="flex flex-col flex-1 p-3 sm:p-4">
           <Link
-            to={productUrl}
+            href={productUrl}
             className="block flex-1 focus:outline-none focus:ring-2 focus:ring-[#6F2A2B] rounded"
             title={title}
             aria-label={title || "Товар"}

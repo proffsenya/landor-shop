@@ -1,6 +1,7 @@
 // client/components/Header.jsx
 import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Heart, ShoppingCart, Search } from "lucide-react";
 import AccordionMotion from "@/utils/AccordionMotion";
 import GlobalSearch from "@/components/GlobalSearch";
@@ -16,7 +17,7 @@ export default function Header() {
   const [favCount, setFavCount] = useState(0);
   const [cartCount, setCartCount] = useState(0);
 
-  const location = useLocation();
+  const pathname = usePathname();
   const authToken = getAuthToken();
 
   const loadCount = async (url, setter) => {
@@ -91,7 +92,7 @@ export default function Header() {
       window.removeEventListener("auth:token-updated", onTokenUpdate);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authToken, location.pathname]);
+  }, [authToken, pathname]);
 
   return (
     <header className="w-full">
@@ -110,11 +111,11 @@ export default function Header() {
             </div>
             <div className="flex gap-4">
               {isAuth ? (
-                <Link to="/profile" className="hover:opacity-80">Профиль</Link>
+                <Link href="/profile" className="hover:opacity-80">Профиль</Link>
               ) : (
                 <>
-                  <Link to="/login" className="hover:opacity-80">Войти</Link>
-                  <Link to="/register" className="hover:opacity-80">Регистрация</Link>
+                  <Link href="/login" className="hover:opacity-80">Войти</Link>
+                  <Link href="/register" className="hover:opacity-80">Регистрация</Link>
                 </>
               )}
             </div>
@@ -126,11 +127,11 @@ export default function Header() {
               <div>{city}</div>
               <div className="flex gap-3">
                 {isAuth ? (
-                  <Link to="/profile" className="hover:opacity-80">Профиль</Link>
+                  <Link href="/profile" className="hover:opacity-80">Профиль</Link>
                 ) : (
                   <>
-                    <Link to="/login" className="hover:opacity-80">Войти</Link>
-                    <Link to="/register" className="hover:opacity-80">Регистрация</Link>
+                    <Link href="/login" className="hover:opacity-80">Войти</Link>
+                    <Link href="/register" className="hover:opacity-80">Регистрация</Link>
                   </>
                 )}
               </div>
@@ -149,7 +150,7 @@ export default function Header() {
         <div className="container py-4 mx-auto">
           <div className="flex items-center justify-between">
             {/* Лого */}
-            <Link to="/" className="flex items-center flex-shrink-0 gap-2">
+            <Link href="/" className="flex items-center flex-shrink-0 gap-2">
               <div className="flex flex-col items-center leading-none">
                 <div
                   className="text-[#6F2A2B] text-[44px] tracking-tight"
@@ -167,16 +168,16 @@ export default function Header() {
 
             {/* Нав */}
             <nav className="flex items-center gap-8 text-[#6F2A2B] mx-8 flex-shrink-0">
-              <Link to="/" className="text-sm hover:opacity-70 whitespace-nowrap">Главная</Link>
+              <Link href="/" className="text-sm hover:opacity-70 whitespace-nowrap">Главная</Link>
               <div className="relative group">
-                <Link to="/catalog" className="flex items-center gap-1 text-sm hover:opacity-70 whitespace-nowrap">
+                <Link href="/catalog" className="flex items-center gap-1 text-sm hover:opacity-70 whitespace-nowrap">
                   Каталог
                   <img src="/arrow2.svg" className="w-2 h-1" alt="arrow" />
                 </Link>
               </div>
-              <Link to="/deliverypayment" className="text-sm hover:opacity-70 whitespace-nowrap">Доставка и оплата</Link>
-              <Link to="/cooperation" className="text-sm hover:opacity-70 whitespace-nowrap">Сотрудничество</Link>
-              <Link to="/breeders" className="text-sm hover:opacity-70 whitespace-nowrap">Заводчикам</Link>
+              <Link href="/deliverypayment" className="text-sm hover:opacity-70 whitespace-nowrap">Доставка и оплата</Link>
+              <Link href="/cooperation" className="text-sm hover:opacity-70 whitespace-nowrap">Сотрудничество</Link>
+              <Link href="/breeders" className="text-sm hover:opacity-70 whitespace-nowrap">Заводчикам</Link>
             </nav>
 
             {/* Поиск и иконки */}
@@ -184,7 +185,7 @@ export default function Header() {
               <GlobalSearch className="w-96" />
 
               {/* Избранное */}
-              <Link to="/favorites" className="relative">
+              <Link href="/favorites" className="relative">
                 <div className="w-12 h-12 bg-[#6F2A2B] rounded-full flex items-center justify-center">
                   <Heart className="w-5 h-5 text-white" />
                 </div>
@@ -194,7 +195,7 @@ export default function Header() {
               </Link>
 
               {/* Корзина */}
-              <Link to="/cart" className="relative">
+              <Link href="/cart" className="relative">
                 <div className="w-12 h-12 bg-[#6F2A2B] rounded-full flex items-center justify-center">
                   <ShoppingCart className="w-5 h-5 text-white" />
                 </div>
@@ -212,7 +213,7 @@ export default function Header() {
         <div className="container px-4 py-3 mx-auto">
           <div className="flex items-center justify-between">
             <div className="leading-none">
-              <Link to="/" className="flex items-center gap-2">
+              <Link href="/" className="flex items-center gap-2">
                 <div
                   className="text-[#6F2A2B] text-3xl tracking-tight"
                   style={{ fontFamily: '"Aoboshi One", serif' }}
@@ -226,7 +227,7 @@ export default function Header() {
 
             <div className="flex items-center gap-3">
               {/* Избранное */}
-              <Link to="/favorites" className="relative">
+              <Link href="/favorites" className="relative">
                 <div className="w-10 h-10 bg-[#6F2A2B] rounded-full flex items-center justify-center">
                   <Heart className="w-4 h-4 text-white" />
                 </div>
@@ -236,7 +237,7 @@ export default function Header() {
               </Link>
 
               {/* Корзина */}
-              <Link to="/cart" className="relative">
+              <Link href="/cart" className="relative">
                 <div className="w-10 h-10 bg-[#6F2A2B] rounded-full flex items-center justify-center">
                   <ShoppingCart className="w-4 h-4 text-white" />
                 </div>
@@ -266,17 +267,17 @@ export default function Header() {
               />
 
               <nav className="flex flex-col gap-2 text-[#6F2A2B]">
-                <Link to="/" className="px-2 py-2 rounded hover:bg-gray-50">Главная</Link>
-                <Link to="/catalog" className="px-2 py-2 rounded hover:bg-gray-50">Каталог</Link>
-                <Link to="/deliverypayment" className="px-2 py-2 rounded hover:bg-gray-50">Доставка и оплата</Link>
-                <Link to="/cooperation" className="px-2 py-2 rounded hover:bg-gray-50">Сотрудничество</Link>
-                <Link to="/breeders" className="px-2 py-2 rounded hover:bg-gray-50">Заводчикам</Link>
+                <Link href="/" className="px-2 py-2 rounded hover:bg-gray-50">Главная</Link>
+                <Link href="/catalog" className="px-2 py-2 rounded hover:bg-gray-50">Каталог</Link>
+                <Link href="/deliverypayment" className="px-2 py-2 rounded hover:bg-gray-50">Доставка и оплата</Link>
+                <Link href="/cooperation" className="px-2 py-2 rounded hover:bg-gray-50">Сотрудничество</Link>
+                <Link href="/breeders" className="px-2 py-2 rounded hover:bg-gray-50">Заводчикам</Link>
                 {isAuth ? (
-                  <Link to="/profile" className="px-2 py-2 rounded hover:bg-gray-50">Профиль</Link>
+                  <Link href="/profile" className="px-2 py-2 rounded hover:bg-gray-50">Профиль</Link>
                 ) : (
                   <>
-                    <Link to="/login" className="px-2 py-2 rounded hover:bg-gray-50">Войти</Link>
-                    <Link to="/register" className="px-2 py-2 rounded hover:bg-gray-50">Регистрация</Link>
+                    <Link href="/login" className="px-2 py-2 rounded hover:bg-gray-50">Войти</Link>
+                    <Link href="/register" className="px-2 py-2 rounded hover:bg-gray-50">Регистрация</Link>
                   </>
                 )}
               </nav>

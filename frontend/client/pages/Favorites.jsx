@@ -1,6 +1,8 @@
+"use client";
+
 // client/pages/Favorites.jsx
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BreadcrumbNav from "@/components/BreadcrumbNav";
@@ -514,7 +516,7 @@ async function moveFavoritesToCart(variantIdsRaw) {
             >
               <img src="/empty.svg" alt="Избранное пусто" className="h-auto mb-4 w-60 sm:w-72 sm:mb-6" />
               <p className=" text-[16px] sm:text-[18px] mb-3 sm:mb-4">Избранное ждёт товаров</p>
-              <Link to="/catalog" className="bg-[#6F2A2B] text-white px-5 py-2.5 rounded-full hover:bg-[#5a2223] transition-colors text-sm sm:text-base">
+              <Link href="/catalog" className="bg-[#6F2A2B] text-white px-5 py-2.5 rounded-full hover:bg-[#5a2223] transition-colors text-sm sm:text-base">
                 За покупками
               </Link>
             </motion.div>
@@ -694,7 +696,7 @@ async function moveFavoritesToCart(variantIdsRaw) {
               </div>
 
               <div className="flex-col items-stretch justify-between hidden gap-4 mt-6 md:flex sm:flex-row sm:items-center">
-                <Link to="/catalog" className="inline-flex items-center justify-center text-[#5A5A5A] hover:text-[#1E1E1E]">
+                <Link href="/catalog" className="inline-flex items-center justify-center text-[#5A5A5A] hover:text-[#1E1E1E]">
                   <ArrowLeft className="w-4 h-4 mr-2" />
                   В каталог
                 </Link>

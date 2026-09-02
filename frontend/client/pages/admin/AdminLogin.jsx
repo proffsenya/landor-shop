@@ -1,5 +1,7 @@
+"use client";
+
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/navigation";
 import { getAuthToken } from "@/utils/auth";
 import { validateEmail } from "@/utils/validation";
 import { checkAdminAccess } from "@/utils/adminAuth";

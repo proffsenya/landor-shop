@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { HoverLift, StaggerItem } from "../utils/CatalogAnimations";
 import { getAdminToken } from "@/utils/adminAuth";
 import { safeError, safeWarn } from "@/utils/logger";
@@ -163,7 +163,7 @@ export default function Categories() {
               <StaggerItem key={category.id}>
             <HoverLift>
             <Link
-                    to={`/catalog?category=${category.slug}`}
+                    href={`/catalog?category=${category.slug}`}
               className="relative w-[140px] sm:w-[160px] lg:w-[180px] flex flex-col items-center cursor-pointer"
             >
               {/* Фото */}

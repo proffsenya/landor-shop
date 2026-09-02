@@ -1,5 +1,8 @@
+"use client";
+
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import Link from "next/link";
+import { useNavigate } from "@/lib/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BreadcrumbNav from "@/components/BreadcrumbNav";
@@ -344,7 +347,7 @@ export default function Register() {
                 {/* Ссылка на вход */}
                 <div className="text-center">
                   <Link
-                    to="/login"
+                    href="/login"
                     className="text-[#6F2A2B] hover:opacity-70 transition-opacity"
                   >
                     Войти
