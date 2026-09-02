@@ -1,4 +1,6 @@
-import { useLocation } from "react-router-dom";
+"use client";
+
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { PageFade } from "@/utils/PageAnimations";
 import Header from "@/components/Header";
@@ -6,14 +8,14 @@ import Footer from "@/components/Footer";
 import { safeError } from "@/utils/logger";
 
 const NotFound = () => {
-  const location = useLocation();
+  const pathname = usePathname();
 
   useEffect(() => {
     safeError(
       "404 Error: User attempted to access non-existent route:",
-      location.pathname,
+      pathname,
     );
-  }, [location.pathname]);
+  }, [pathname]);
 
   return (
     <div className="min-h-screen flex flex-col bg-white">

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import Link from "next/link";
 export default function Footer() {
   return (
     <footer className="bg-[#6F2A2B] text-white py-6 sm:py-8 lg:py-12 w-full">
@@ -40,8 +40,8 @@ export default function Footer() {
           <div className="text-left">
             <h3 className="mb-2 text-md sm:mb-4 sm:text-lg">Магазин</h3>
             <ul className="space-y-1 text-xs sm:space-y-2 sm:text-sm">
-              <li><Link to="/licenses" className="hover:opacity-70">Лицензии</Link></li>
-              <li><Link to="/privacy-policy" className="hover:opacity-70">Политика конфиденциальности</Link></li>
+              <li><Link href="/licenses" className="hover:opacity-70">Лицензии</Link></li>
+              <li><Link href="/privacy-policy" className="hover:opacity-70">Политика конфиденциальности</Link></li>
             </ul>
           </div>
 
@@ -49,9 +49,9 @@ export default function Footer() {
           <div className="text-left">
             <h3 className="mb-2 text-md sm:mb-4 sm:text-lg">Компания</h3>
             <ul className="space-y-1 text-xs sm:space-y-2 sm:text-sm">
-              <li><Link to="/about" className="hover:opacity-70">О компании</Link></li>
-              <li><Link to="/cooperation" className="hover:opacity-70">Сотрудничество</Link></li>
-              <li><Link to="/breeders" className="hover:opacity-70">Заводчикам</Link></li>
+              <li><Link href="/about" className="hover:opacity-70">О компании</Link></li>
+              <li><Link href="/cooperation" className="hover:opacity-70">Сотрудничество</Link></li>
+              <li><Link href="/breeders" className="hover:opacity-70">Заводчикам</Link></li>
             </ul>
           </div>
 
@@ -59,9 +59,9 @@ export default function Footer() {
           <div className="text-left">
             <h3 className="mb-2 text-md sm:mb-4 sm:text-lg">Помощь</h3>
             <ul className="space-y-1 text-xs sm:space-y-2 sm:text-sm">
-              <li><Link to="/howtoorder" className="hover:opacity-70">Как сделать заказ</Link></li>
+              <li><Link href="/howtoorder" className="hover:opacity-70">Как сделать заказ</Link></li>
               <li><Link to = "/deliverypayment" className="hover:opacity-70">Доставка и оплата</Link></li>
-              <li><Link to= "/exchangereturn" className="hover:opacity-70">Обмен и возврат товара</Link></li>
+              <li><Link href= "/exchangereturn" className="hover:opacity-70">Обмен и возврат товара</Link></li>
             </ul>
           </div>
 

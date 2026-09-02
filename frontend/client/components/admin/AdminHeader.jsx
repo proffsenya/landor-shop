@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/navigation";
 import { Menu } from "lucide-react";
 
 export default function AdminHeader({ isSuperUser, onMenuClick }) {

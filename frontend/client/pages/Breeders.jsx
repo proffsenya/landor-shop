@@ -1,5 +1,7 @@
+"use client";
+
 import React, { useState } from 'react';
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BreadcrumbNav from "@/components/BreadcrumbNav";
@@ -479,7 +481,7 @@ export default function Breeders() {
               />
               <Label htmlFor="consent" className="text-sm text-gray-600 cursor-pointer">
                 Я согласен на обработку персональных данных и соглашаюсь с{" "}
-                <Link to="/privacy-policy" className="text-[#6F2A2B] underline hover:text-[#5a2223]" target="_blank" rel="noopener noreferrer">
+                <Link href="/privacy-policy" className="text-[#6F2A2B] underline hover:text-[#5a2223]" target="_blank" rel="noopener noreferrer">
                   политикой конфиденциальности
                 </Link>
                 . <span className="text-red-500">*</span>

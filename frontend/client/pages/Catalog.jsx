@@ -1,3 +1,5 @@
+"use client";
+
 // client/pages/Catalog.jsx
 import { useEffect, useMemo, useState, useCallback, memo } from "react";
 import Header from "@/components/Header";

@@ -1,10 +1,12 @@
+"use client";
+
 // client/pages/Cart.jsx
 import { useEffect, useMemo, useState, useCallback } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BreadcrumbNav from "@/components/BreadcrumbNav";
 import { Trash2 } from "lucide-react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { PageFade, ListMotion, ToastMotion } from "@/utils/PageAnimations";
 import { motion, AnimatePresence } from "framer-motion";
 import { AuthToast } from "@/components/AuthToast";
@@ -586,7 +588,7 @@ export default function Cart() {
                 Корзина ждёт товаров
               </p>
               <Link
-                to="/catalog"
+                href="/catalog"
                 className="bg-[#6F2A2B] text-white px-5 py-2.5 rounded-full hover:bg-[#5a2223] transition-colors text-sm sm:text-base"
               >
                 За покупками
@@ -812,7 +814,7 @@ export default function Cart() {
 
                 <div className="mt-6">
                   <Link
-                    to="/catalog"
+                    href="/catalog"
                     className="text-[#1E1E1E] text-[15px] hover:text-[#6F2A2B]"
                   >
                     ← В каталог
@@ -1026,7 +1028,7 @@ export default function Cart() {
                         />
                         <Label htmlFor="consent" className="flex-1 text-sm text-gray-700 cursor-pointer">
                           Нажимая на кнопку, вы даете согласие на обработку персональных данных и соглашаетесь с{" "}
-                          <Link to="/privacy-policy" className="text-[#6F2A2B] underline hover:text-[#5a2223]" target="_blank" rel="noopener noreferrer">
+                          <Link href="/privacy-policy" className="text-[#6F2A2B] underline hover:text-[#5a2223]" target="_blank" rel="noopener noreferrer">
                             политикой конфиденциальности
                           </Link>
                           . <span className="text-red-500">*</span>

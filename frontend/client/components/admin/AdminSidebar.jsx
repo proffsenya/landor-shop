@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "@/lib/navigation";
 import { 
   LayoutDashboard, 
   Package, 
@@ -56,7 +56,7 @@ export default function AdminSidebar({ isSuperUser, isStaff = false, isOpen, onC
         </div>
       <nav className="px-2 lg:px-4 space-y-2 pb-4">
         <NavLink
-          to="/admin"
+          href="/admin"
           end
           onClick={handleNavClick}
           className={({ isActive }) =>
@@ -71,7 +71,7 @@ export default function AdminSidebar({ isSuperUser, isStaff = false, isOpen, onC
           <span>Дашборд</span>
         </NavLink>
         <NavLink
-          to="/admin/products"
+          href="/admin/products"
           onClick={handleNavClick}
           className={({ isActive }) =>
             `flex items-center gap-3 px-3 lg:px-4 py-2 lg:py-3 rounded-lg transition-colors text-sm lg:text-base ${
@@ -85,7 +85,7 @@ export default function AdminSidebar({ isSuperUser, isStaff = false, isOpen, onC
           <span>Товары</span>
         </NavLink>
         <NavLink
-          to="/admin/orders"
+          href="/admin/orders"
           onClick={handleNavClick}
           className={({ isActive }) =>
             `flex items-center gap-3 px-3 lg:px-4 py-2 lg:py-3 rounded-lg transition-colors text-sm lg:text-base ${
@@ -99,7 +99,7 @@ export default function AdminSidebar({ isSuperUser, isStaff = false, isOpen, onC
           <span>Заказы</span>
         </NavLink>
         <NavLink
-          to="/admin/filters"
+          href="/admin/filters"
           onClick={handleNavClick}
           className={({ isActive }) =>
             `flex items-center gap-3 px-3 lg:px-4 py-2 lg:py-3 rounded-lg transition-colors text-sm lg:text-base ${
@@ -113,7 +113,7 @@ export default function AdminSidebar({ isSuperUser, isStaff = false, isOpen, onC
           <span>Фильтры и категории</span>
         </NavLink>
         <NavLink
-          to="/admin/forms"
+          href="/admin/forms"
           onClick={handleNavClick}
           className={({ isActive }) =>
             `flex items-center gap-3 px-3 lg:px-4 py-2 lg:py-3 rounded-lg transition-colors text-sm lg:text-base ${
@@ -127,7 +127,7 @@ export default function AdminSidebar({ isSuperUser, isStaff = false, isOpen, onC
           <span>Заявки</span>
         </NavLink>
         <NavLink
-          to="/admin/banners"
+          href="/admin/banners"
           onClick={handleNavClick}
           className={({ isActive }) =>
             `flex items-center gap-3 px-3 lg:px-4 py-2 lg:py-3 rounded-lg transition-colors text-sm lg:text-base ${
@@ -141,7 +141,7 @@ export default function AdminSidebar({ isSuperUser, isStaff = false, isOpen, onC
           <span>Баннеры</span>
         </NavLink>
         <NavLink
-          to="/admin/users"
+          href="/admin/users"
           onClick={handleNavClick}
           className={({ isActive }) =>
             `flex items-center gap-3 px-3 lg:px-4 py-2 lg:py-3 rounded-lg transition-colors text-sm lg:text-base ${
