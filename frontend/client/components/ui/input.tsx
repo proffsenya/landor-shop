@@ -2,7 +2,7 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-const Input = React.forwardRef(
+const Input = React.forwardRef<React.ComponentRef<"input">, React.ComponentPropsWithoutRef<"input">>(
   ({ className, type, ...props }, ref) => {
     return (
       <input

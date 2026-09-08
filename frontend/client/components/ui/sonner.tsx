@@ -6,7 +6,7 @@ const Toaster = ({ ...props }) => {
 
   return (
     <Sonner
-      theme={theme}
+      theme={theme === "dark" || theme === "light" ? theme : "system"}
       className="toaster group"
       toastOptions={{
         classNames: {
