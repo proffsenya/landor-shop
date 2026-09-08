@@ -33,7 +33,7 @@ const buttonVariants = cva(
   },
 );
 
-const Button = React.forwardRef(
+const Button = React.forwardRef<React.ComponentRef<"button">, React.ComponentPropsWithoutRef<"button"> & Pick<NonNullable<Parameters<typeof buttonVariants>[0]>, "variant" | "size"> & { asChild?: boolean }>(
   ({ className, variant, size, asChild = false, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";
     return (

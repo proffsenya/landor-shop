@@ -281,7 +281,7 @@ export function localSearch(query, dataset = [], limit = 15) {
   if (queryWords.length === 0) return [];
 
   // Собираем ВСЕ возможные варианты для поиска
-  const searchTerms = new Set();
+  const searchTerms = new Set<string>();
   
   // Добавляем исходные слова запроса
   queryWords.forEach(word => {

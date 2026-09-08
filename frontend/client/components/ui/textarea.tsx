@@ -2,7 +2,7 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-const Textarea = React.forwardRef(
+const Textarea = React.forwardRef<React.ComponentRef<"textarea">, React.ComponentPropsWithoutRef<"textarea">>(
   ({ className, ...props }, ref) => {
     return (
       <textarea

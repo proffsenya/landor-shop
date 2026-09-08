@@ -21,7 +21,7 @@ export async function requestNotificationPermission() {
 }
 
 // Показать уведомление
-export function showNotification(title, options = {}) {
+export function showNotification(title: string, options: NotificationOptions & { url?: string } = {}) {
   if (!("Notification" in window)) {
     safeWarn("This browser does not support notifications");
     return null;
