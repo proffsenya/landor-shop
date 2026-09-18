@@ -43,7 +43,7 @@ export default function DeliveryPayment() {
               <li><strong>Наличными курьеру (скидка 3%)</strong> при получении заказа - только для Москвы и Московской области.</li>
               <li><strong>Оплата по QR-коду через СБП</strong></li>
               <li><strong>По реквизитам</strong> на р/с ИП
-              <Link to = "/about" className="font-semibold text-blue-500"> Подробнее </Link></li>
+              <Link href= "/about" className="font-semibold text-blue-500"> Подробнее </Link></li>
             </ul>
           </section>
           </PageFade>

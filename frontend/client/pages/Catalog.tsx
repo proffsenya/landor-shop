@@ -26,7 +26,7 @@ import { safeError, safeWarn } from "@/utils/logger";
 import { formatWeight } from "@/utils/formatting";
 
 // -------- Вспомогательные блоки ----------
-const FilterSection = memo(({ title, children, isExpanded = true }) => {
+const FilterSection = memo(({ title, children, isExpanded = true }: { title: string; children: React.ReactNode; isExpanded?: boolean }) => {
   const [expanded, setExpanded] = useState(isExpanded);
   const toggleExpanded = useCallback(() => setExpanded(prev => !prev), []);
 
@@ -211,26 +211,21 @@ export default function Catalog() {
     categories: [],
     typeOfFoods: [],
     productTypes: [],
-    breedsByCategory: {
-      cat: [],
-      dog: [],
-      minicat: [],
-      minidog: [],
-    },
+    breedsByCategory: {} as Record<string, { id?: number; slug: string; name: string }[]>,
     loading: true,
   });
 
   // фильтры (инициализируются динамически из API в loadFilters)
-  const [categoryFilters, setCategoryFilters] = useState({});
-  const [catFilters, setCatFilters] = useState({});
-  const [dogFilters, setDogFilters] = useState({});
-  const [minicatFilters, setMiniCatFilters] = useState({});
-  const [minidogFilters, setMiniDogFilters] = useState({});
-  const [countryFilters, setCountryFilters] = useState({});
-  const [flavorFilters, setFlavorFilters] = useState({});
-  const [brandFilters, setBrandFilters] = useState({});
-  const [scentFilters, setScentFilters] = useState({});
-  const [productTypeFilters, setProductTypeFilters] = useState({});
+  const [categoryFilters, setCategoryFilters] = useState<Record<string, boolean>>({});
+  const [catFilters, setCatFilters] = useState<Record<string, boolean>>({});
+  const [dogFilters, setDogFilters] = useState<Record<string, boolean>>({});
+  const [minicatFilters, setMiniCatFilters] = useState<Record<string, boolean>>({});
+  const [minidogFilters, setMiniDogFilters] = useState<Record<string, boolean>>({});
+  const [countryFilters, setCountryFilters] = useState<Record<string, boolean>>({});
+  const [flavorFilters, setFlavorFilters] = useState<Record<string, boolean>>({});
+  const [brandFilters, setBrandFilters] = useState<Record<string, boolean>>({});
+  const [scentFilters, setScentFilters] = useState<Record<string, boolean>>({});
+  const [productTypeFilters, setProductTypeFilters] = useState<Record<string, boolean>>({});
 
   // пагинация
   const ITEMS_PER_PAGE = 12;
@@ -315,7 +310,7 @@ export default function Catalog() {
     if (searchQueryParam) setSearchQuery(searchQueryParam);
 
     // Восстанавливаем typeoffood фильтры
-    const newCategoryFilters = {};
+    const newCategoryFilters: Record<string, boolean> = {};
     urlParams.forEach((value, key) => {
       if (key.startsWith("typeoffood_")) {
         const typeSlug = key.replace("typeoffood_", "");
@@ -1000,7 +995,8 @@ export default function Catalog() {
         productTypesRes.ok ? productTypesRes.json() : [],
       ]);
 
-      setAvailableFilters({
+      setAvailableFilters((previous) => ({
+        ...previous,
         brands: Array.isArray(brands) ? brands.filter((b) => b.isActive !== false) : [],
         flavors: Array.isArray(flavors) ? flavors : [],
         scents: Array.isArray(scents) ? scents : [],
@@ -1010,7 +1006,7 @@ export default function Catalog() {
         typeOfFoods: Array.isArray(typeOfFoods) ? typeOfFoods : [],
         productTypes: Array.isArray(productTypes) ? productTypes : [],
         loading: false,
-      });
+      }));
 
       // Динамически группируем породы по ВСЕМ категориям из API
       // Создаем объект breedsByCategory для каждой категории
@@ -1655,7 +1651,7 @@ export default function Catalog() {
 
   const handleResetFilters = useCallback(() => {
     // Сбрасываем категории корма (без автоматической галочки "все корма")
-    const resetCategoryFilters = {};
+    const resetCategoryFilters: Record<string, boolean> = {};
     availableFilters.typeOfFoods.forEach((type) => {
       resetCategoryFilters[type.slug] = false;
     });

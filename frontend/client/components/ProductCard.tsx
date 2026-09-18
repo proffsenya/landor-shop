@@ -125,6 +125,17 @@ const saveSet = (key, set) => {
   } catch {}
 };
 
+type ProductCardProps = {
+  productId?: string | number;
+  variantId?: string | number;
+  image?: string;
+  title?: string;
+  price?: string | number;
+  to?: string;
+  stock?: string | number;
+  weight?: string | number;
+};
+
 const ProductCard = memo(function ProductCard({
   productId,
   variantId,
@@ -134,7 +145,7 @@ const ProductCard = memo(function ProductCard({
   to,
   stock,
   weight,
-}) {
+}: ProductCardProps) {
   const productUrl =
     to ??
     (variantId != null && productId != null

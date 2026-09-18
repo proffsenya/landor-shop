@@ -28,7 +28,7 @@ export default function Breeders() {
     file: null,
     consent: false,
   });
-  const [errors, setErrors] = useState({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState("");
   const [showAuthToast, setShowAuthToast] = useState(false);
@@ -103,7 +103,7 @@ export default function Breeders() {
   };
 
   const validateForm = () => {
-    const newErrors = {};
+    const newErrors: Record<string, string> = {};
     
     if (!formData.organizationName.trim()) {
       newErrors.organizationName = "Название питомника обязательно для заполнения";
@@ -473,7 +473,7 @@ export default function Breeders() {
                 id="consent"
                 checked={formData.consent}
                 onCheckedChange={(checked) => {
-                  setFormData((prev) => ({ ...prev, consent: checked }));
+                  setFormData((prev) => ({ ...prev, consent: checked === true }));
                   if (errors.consent) {
                     setErrors((prev) => ({ ...prev, consent: "" }));
                   }

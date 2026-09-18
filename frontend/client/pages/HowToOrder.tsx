@@ -135,7 +135,7 @@ export default function HowToOrder() {
             <ul className="pl-6 text-gray-700 list-decimal">
               <p>
                 Для более подробной информации по оплате и доставке перейдите в соответствующий раздел
-                <Link to = "/deliverypayment" className="font-semibold text-blue-500"> "Доставка и оплата"</Link>
+                <Link href= "/deliverypayment" className="font-semibold text-blue-500"> "Доставка и оплата"</Link>
               </p>
             </ul>
           </section>

@@ -57,7 +57,7 @@ export default function GlobalSearch({
   placeholder = "Искать здесь...",
   maxItems = 5,
   className = "",
-  onSelect,
+  onSelect = undefined,
 }) {
   const [q, setQ] = useState("");
   const dq = useDebouncedValue(q, 200);
