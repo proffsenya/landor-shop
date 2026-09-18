@@ -28,7 +28,7 @@ export default function Cooperation() {
     comment: "",
     consent: false,
   });
-  const [errors, setErrors] = useState({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState("");
   const [showAuthToast, setShowAuthToast] = useState(false);
@@ -89,7 +89,7 @@ export default function Cooperation() {
   };
 
   const validateForm = () => {
-    const newErrors = {};
+    const newErrors: Record<string, string> = {};
     
     const nameError = validateName(formData.name, "Имя");
     if (nameError) newErrors.name = nameError;
@@ -123,7 +123,7 @@ export default function Cooperation() {
       setLoading(true);
       
       const authToken = getAuthToken();
-      const headers = {
+      const headers: Record<string, string> = {
         "Content-Type": "application/json",
       };
       
@@ -382,7 +382,7 @@ export default function Cooperation() {
                         id="consent"
                         checked={formData.consent}
                         onCheckedChange={(checked) => {
-                          setFormData((prev) => ({ ...prev, consent: checked }));
+                          setFormData((prev) => ({ ...prev, consent: checked === true }));
                           if (errors.consent) {
                             setErrors((prev) => ({ ...prev, consent: "" }));
                           }

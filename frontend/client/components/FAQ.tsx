@@ -2,7 +2,7 @@ import { useState } from "react";
 import AccordionMotion from "@/utils/AccordionMotion"; // ✅ импортируем плавный контейнер
 
 export default function FAQ() {
-  const [openIndex, setOpenIndex] = useState();
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const faqs = [
     {

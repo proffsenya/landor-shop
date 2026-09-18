@@ -4,7 +4,7 @@ export default function Benefits() {
       title: "Конкурентные цены",
       description: "Мы готовы предложить Вам корма по привлекательным ценам",
       icon: (
-        <img src="/benefits/prices.svg" className="w-14 h-14 sm:w-16 sm:h-16" viewBox="0 0 90 91" fill="none"></img>
+        <img src="/benefits/prices.svg" className="w-14 h-14 sm:w-16 sm:h-16"></img>
       ),
     },
     {

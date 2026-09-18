@@ -18,7 +18,7 @@ import { safeError, safeWarn } from "@/utils/logger";
 import { formatWeight } from "@/utils/formatting";
 
 // ------------------ UI: секция-аккордеон ------------------
-const CardSection = memo(({ title, defaultOpen = false, children }) => {
+const CardSection = memo(({ title, defaultOpen = false, children }: { title: string; defaultOpen?: boolean; children: React.ReactNode }) => {
   const [open, setOpen] = useState(defaultOpen);
   const toggleOpen = useCallback(() => setOpen(v => !v), []);
   
@@ -62,7 +62,7 @@ async function safeText(res) {
 }
 
 function authHeaders(authToken, extra = {}) {
-  const h = { ...extra };
+  const h: Record<string, string> = { ...extra };
   if (authToken && authToken !== "guest") h.Authorization = `Bearer ${authToken}`;
   return h;
 }
@@ -274,7 +274,7 @@ async function fetchImageUrl(productId, imageId, token) {
 
 // ------------------ компонент ------------------
 export default function Product() {
-  const { id: productId } = useParams();
+  const { id: productId } = useParams<{ id: string }>();
   const location = useLocation();
   const navigate = useNavigate();
 

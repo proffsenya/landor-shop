@@ -221,7 +221,7 @@ export default function Cart() {
 
   // ---- API: удаление позиции из корзины ----
   async function apiRemoveCartItem(item) {
-    const headers = {
+    const headers: Record<string, string> = {
       "Content-Type": "application/json",
       ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
     };
@@ -263,7 +263,7 @@ export default function Cart() {
       return { ok: false, error: null };
     }
 
-    const headers = {
+    const headers: Record<string, string> = {
       "Content-Type": "application/json",
       ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
     };
@@ -509,7 +509,7 @@ export default function Cart() {
         deliveryMethod: apiDeliveryMethod,
       };
 
-      const headers = {
+      const headers: Record<string, string> = {
         "Content-Type": "application/json",
       };
 
@@ -1019,7 +1019,7 @@ export default function Cart() {
                           id="consent"
                           checked={consent}
                           onCheckedChange={(checked) => {
-                            setConsent(checked);
+                            setConsent(checked === true);
                             if (errors.consent) {
                               setErrors((prev) => ({ ...prev, consent: "" }));
                             }
