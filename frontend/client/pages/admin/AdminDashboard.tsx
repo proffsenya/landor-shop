@@ -102,7 +102,7 @@ export default function AdminDashboard() {
         setStats(prev => ({ ...prev, categories: Array.isArray(categories) ? categories.length : 0 }));
       }
 
-      if (usersRes.ok && (isSuperUserFlag || isStaffFlag)) {
+      if (usersRes instanceof Response && usersRes.ok && (isSuperUserFlag || isStaffFlag)) {
         const users = await usersRes.json();
         setStats(prev => ({ ...prev, users: Array.isArray(users) ? users.length : 0 }));
       }

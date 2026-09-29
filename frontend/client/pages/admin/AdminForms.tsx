@@ -24,6 +24,7 @@ export default function AdminForms() {
   const navigate = useNavigate();
   const [isSuperUser, setIsSuperUser] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [toast, setToast] = useState({ message: "", type: "success", show: false });
   const [feedbackForms, setFeedbackForms] = useState([]);
   const [nurseryForms, setNurseryForms] = useState([]);
   const [activeTab, setActiveTab] = useState("feedback"); // "feedback" или "nursery"
@@ -110,6 +111,7 @@ export default function AdminForms() {
         isSuperUser={isSuperUser} 
         onMenuClick={() => setSidebarOpen(!sidebarOpen)}
       />
+      {toast.show && <p role="status" className="m-4 rounded border bg-white p-3">{toast.message}</p>}
       <div className="flex">
         <AdminSidebar 
           isSuperUser={isSuperUser} 
@@ -295,7 +297,7 @@ function FeedbackFormsTable({ forms, currentPage, itemsPerPage, onPageChange }) 
         <tbody className="divide-y divide-gray-200">
           {forms.length === 0 ? (
             <tr>
-                  <td colSpan="7" className="px-3 py-4 text-center text-gray-500 sm:px-6">
+                  <td colSpan={7} className="px-3 py-4 text-center text-gray-500 sm:px-6">
                 Нет заявок
               </td>
             </tr>
@@ -793,7 +795,7 @@ function NurseryFormsTable({ forms, currentPage, itemsPerPage, onPageChange }) {
         <tbody className="divide-y divide-gray-200">
           {forms.length === 0 ? (
             <tr>
-                  <td colSpan="8" className="px-3 py-4 text-center text-gray-500 sm:px-6">
+                  <td colSpan={8} className="px-3 py-4 text-center text-gray-500 sm:px-6">
                 Нет заявок
               </td>
             </tr>

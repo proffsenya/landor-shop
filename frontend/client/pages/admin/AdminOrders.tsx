@@ -120,7 +120,7 @@ export default function AdminOrders() {
         const sortedOrders = normalizedOrders.sort((a, b) => {
           // Сначала пробуем по дате создания
           if (a.createdAt && b.createdAt) {
-            return new Date(b.createdAt) - new Date(a.createdAt);
+            return Date.parse(b.createdAt) - Date.parse(a.createdAt);
           }
           // Если даты нет, сортируем по ID (больший ID = новее)
           return (b.id || 0) - (a.id || 0);
@@ -242,7 +242,7 @@ export default function AdminOrders() {
         const sortedOrders = normalizedOrders.sort((a, b) => {
           // Сначала пробуем по дате создания
           if (a.createdAt && b.createdAt) {
-            return new Date(b.createdAt) - new Date(a.createdAt);
+            return Date.parse(b.createdAt) - Date.parse(a.createdAt);
           }
           // Если даты нет, сортируем по ID (больший ID = новее)
           return (b.id || 0) - (a.id || 0);
@@ -454,7 +454,7 @@ export default function AdminOrders() {
                 <tbody className="divide-y divide-gray-200">
                   {filteredOrders.length === 0 ? (
                     <tr>
-                        <td colSpan="7" className="px-3 py-4 text-center text-gray-500 sm:px-6">
+                        <td colSpan={7} className="px-3 py-4 text-center text-gray-500 sm:px-6">
                         Нет заказов
                       </td>
                     </tr>

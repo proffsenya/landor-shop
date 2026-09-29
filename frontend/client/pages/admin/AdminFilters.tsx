@@ -225,11 +225,11 @@ export default function AdminFilters() {
       } else {
         // Используем утилиту для преобразования ошибки в понятное сообщение
         const errorMessage = await handleApiError(res, "удаление", config.label.toLowerCase());
-        showToast(errorMessage, 5000);
+        showToast(errorMessage, "error", 5000);
       }
     } catch (e) {
       safeError("Error deleting item:", e);
-      showToast("Ошибка при удалении. Попробуйте позже.", 3000);
+      showToast("Ошибка при удалении. Попробуйте позже.", "error", 3000);
     }
   };
 
@@ -523,7 +523,7 @@ function FilterForm({ filterType, config, item, items, onClose, onSave, showToas
       const method = item ? "PUT" : "POST";
 
       // Подготовка данных для отправки
-      const payload = { ...formData };
+      const payload: Record<string, string | number | boolean | null> = { ...formData };
       
       // Преобразование типов данных
       config.fields.forEach((field) => {
@@ -746,7 +746,7 @@ function FilterForm({ filterType, config, item, items, onClose, onSave, showToas
                   value={formData[field.key] || ""}
                   onChange={(e) => setFormData({ ...formData, [field.key]: e.target.value })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#6F2A2B]"
-                  rows="3"
+                  rows={3}
                   placeholder="Подробное описание..."
                   required={field.required}
                 />

@@ -352,7 +352,7 @@ export default function AdminProducts() {
                 <tbody className="divide-y divide-gray-200">
                   {filteredProducts.length === 0 ? (
                     <tr>
-                        <td colSpan="7" className="px-3 py-4 text-center text-gray-500 sm:px-6">
+                        <td colSpan={7} className="px-3 py-4 text-center text-gray-500 sm:px-6">
                         {searchQuery.trim() ? "Товары не найдены" : "Нет товаров"}
                       </td>
                     </tr>
@@ -475,7 +475,7 @@ export default function AdminProducts() {
                           </tr>
                           {isExpanded && variantCount > 0 && (
                             <tr>
-                            <td colSpan="7" className="px-3 py-4 sm:px-6 bg-gray-50">
+                            <td colSpan={7} className="px-3 py-4 sm:px-6 bg-gray-50">
                               <div className="space-y-4">
                                 <h3 className="mb-3 font-semibold text-gray-900">
                                   Варианты товара ({variantCount})
@@ -1213,7 +1213,6 @@ function ProductForm({
         }
       } else {
         safeError("Error saving product:", res.status);
-        safeError("Payload that was sent:", payload);
         const errorMessage = await handleApiError(res, "сохранение", "товар");
         showToast(`Ошибка при сохранении: ${errorMessage}`, "error");
       }
@@ -1345,7 +1344,7 @@ function ProductForm({
               setFormData({ ...formData, description: e.target.value })
             }
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#6F2A2B]"
-            rows="3"
+            rows={3}
             maxLength={2000}
             placeholder="Подробное описание товара, его характеристики, состав, преимущества..."
           />
@@ -1368,7 +1367,7 @@ function ProductForm({
                 setFormData({ ...formData, feedingNote: e.target.value })
               }
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#6F2A2B]"
-              rows="2"
+              rows={2}
               maxLength={1000}
               placeholder="Например: Рекомендуемая суточная норма для взрослой собаки 20-30 кг: 300-400 г"
             />
@@ -1389,7 +1388,7 @@ function ProductForm({
                 setFormData({ ...formData, guaranteedIndicators: e.target.value })
               }
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#6F2A2B]"
-              rows="2"
+              rows={2}
               maxLength={1000}
               placeholder="Например: Белок: 28%, Жир: 15%, Клетчатка: 4%, Влажность: 10%"
             />
