@@ -281,7 +281,7 @@ export default function AdminUsers() {
                 <tbody className="divide-y divide-gray-200">
                   {users.length === 0 ? (
                     <tr>
-                        <td colSpan="8" className="px-3 sm:px-6 py-4 text-center text-gray-500">
+                        <td colSpan={8} className="px-3 sm:px-6 py-4 text-center text-gray-500">
                         Нет пользователей
                       </td>
                     </tr>
