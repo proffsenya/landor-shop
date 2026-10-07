@@ -1,7 +1,10 @@
 "use client";
 
-// client/pages/Catalog.jsx
-import { useEffect, useMemo, useState, useCallback, memo } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { CATALOG_PAGE_SIZE, catalogCard, catalogCardsPath, type CatalogSnapshot } from "@/api/catalog";
+import { apiJson } from "@/api/http";
+import type { ProductDetailsDto, SpringPage, VariantCardDto } from "@/api/contracts";
+import { useEffect, useMemo, useState, useCallback, memo, useRef } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BreadcrumbNav from "@/components/BreadcrumbNav";
@@ -180,10 +183,14 @@ const expandProductToCards = (product) => {
   ];
 };
 
-export default function Catalog() {
+export default function Catalog({ initialCatalog = null }: { initialCatalog?: CatalogSnapshot | null }) {
+  const queryClient = useQueryClient();
+  const initial = useRef(initialCatalog);
   // товары для карточек (после экспанда)
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState(() => (
+    initialCatalog?.result.content.map(catalogCard).filter((card) => card.isActive !== false) ?? []
+  ));
+  const [loading, setLoading] = useState(!initialCatalog);
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
   const [filtersRestored, setFiltersRestored] = useState(false);
@@ -228,10 +235,10 @@ export default function Catalog() {
   const [productTypeFilters, setProductTypeFilters] = useState<Record<string, boolean>>({});
 
   // пагинация
-  const ITEMS_PER_PAGE = 12;
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalElements, setTotalElements] = useState(0);
+  const ITEMS_PER_PAGE = CATALOG_PAGE_SIZE;
+  const [page, setPage] = useState(initialCatalog?.page ?? 1);
+  const [totalPages, setTotalPages] = useState(initialCatalog?.result.totalPages || 1);
+  const [totalElements, setTotalElements] = useState(initialCatalog?.result.totalElements ?? 0);
 
   // ---------- Сохранение и восстановление фильтров ----------
   const saveFiltersToStorage = useCallback(() => {
@@ -497,7 +504,6 @@ export default function Catalog() {
   }, [categoryFilters, catFilters, dogFilters, minicatFilters, minidogFilters, countryFilters, flavorFilters, brandFilters, scentFilters, productTypeFilters, priceFrom, priceTo, searchQuery, availableFilters.typeOfFoods]);
 
   // ---------- Кэш для результатов запросов ----------
-  const cacheRef = useMemo(() => new Map(), []);
   const abortControllerRef = useMemo(() => ({ current: null }), []);
   const debounceTimerRef = useMemo(() => ({ current: null }), []);
 
@@ -556,49 +562,23 @@ export default function Catalog() {
     const abortController = new AbortController();
     abortControllerRef.current = abortController;
 
-      // filtersUrlString ожидается в формате "?typeoffood_dry=true&brand_landy=true&category_cat=true&breed_for-sterilized=true"
-      let filtersUrlValue =
-        filtersUrlString || window.location.search || ""; // может быть "" либо "?..."
-      
-      // Убираем начальный "?" если он есть
-      if (filtersUrlValue.startsWith("?")) {
-        filtersUrlValue = filtersUrlValue.substring(1);
-      }
-
-      // Формируем filtersUrl с префиксом "catalog?"
-      // Формат: catalog?flavor_partridge=true&minPrice=800
-      const filtersUrl = filtersUrlValue ? `catalog?${filtersUrlValue}` : "catalog?";
-
-      // Параметры пагинации: загружаем по 12 товаров на странице
-      // pageNumber приходит как 1-based (страница 1, 2, 3...), но API ожидает 0-based (0, 1, 2...)
-      // Поэтому страница 7 для пользователя = page 6 для API
-      const pageParam = pageNumber - 1;
-      const size = ITEMS_PER_PAGE;
-
-      // Формируем URL с параметрами пагинации
-      // Spring Data Pageable принимает: page (0-based), size, sort (опционально)
-      // Страница 7 для пользователя (1-based) = page 6 для API (0-based)
-      const url = `/api/products/cards/search-by-url?filtersUrl=${encodeURIComponent(
-        filtersUrl
-      )}&page=${pageParam}&size=${size}&sort=id,asc`;
-
-    // Кэш отключаем для серверной пагинации, так как каждая страница должна загружаться отдельно
-
-    setLoading(true);
+      const url = catalogCardsPath(filtersUrlString || window.location.search, pageNumber);
+    const seed = initial.current?.url === url ? initial.current.result : null;
+    if (seed) {
+      queryClient.setQueryData(["catalog", "cards", url], seed);
+      initial.current = null;
+    }
+    setLoading(!seed);
     setError("");
 
     try {
-      const res = await fetch(url, {
-        signal: abortController.signal,
+      const response = seed ?? await queryClient.fetchQuery({
+        queryKey: ["catalog", "cards", url],
+        queryFn: ({ signal }) => apiJson<SpringPage<VariantCardDto>>(url, { signal }),
+        staleTime: useCache ? 30_000 : 0,
       });
-      if (!res.ok) {
-        const errorText = await res.text();
-        safeError("API error:", res.status, errorText);
-        throw new Error(`HTTP ${res.status}`);
-      }
+      if (abortController.signal.aborted) return;
 
-      const response = await res.json();
-      
       // API возвращает Spring Data Page объект
       // Структура: { content: [...], totalPages, totalElements, ... }
       const data = response?.content || [];
@@ -617,43 +597,8 @@ export default function Catalog() {
         return;
       }
       
-      // Оптимизированное создание карточек (минимальные вычисления)
-      const cardsWithProductInfo = data.map((item) => {
-        const variantId = item?.id ?? null;
-        const imageUrl = item?.imageUrl || "";
-        
-        // Извлекаем productId из imageUrl только если нужно
-        let productId = null;
-        if (imageUrl && imageUrl.startsWith("/api/products/")) {
-          const match = imageUrl.match(/\/api\/products\/(\d+)\/images\/(\d+)/);
-          if (match) {
-            productId = match[1];
-          }
-        }
-        // Также проверяем, может быть productId уже есть в данных
-        if (!productId && item?.productId) {
-          productId = item.productId;
-        }
-        
-        return {
-          cardId: `p-${productId || 'unknown'}-v-${variantId}`,
-          id: variantId,
-          parentId: productId,
-          productId: productId,
-          variantId: variantId,
-          title: item?.displayName || "Товар",
-          displayName: item?.displayName || "Товар",
-          image: imageUrl,
-          imageUrl: imageUrl,
-          price: Number(item?.price ?? 0) || 0,
-          stock: Number(item?.stock ?? 0) || 0,
-          weight: item?.weight || null,
-          weightLabel: item?.weightLabel || (item?.weight ? `${item.weight} кг` : null),
-          // Проверяем, есть ли isActive в ответе API
-          isActive: item?.isActive !== undefined ? item.isActive : item?.productIsActive !== undefined ? item.productIsActive : null,
-        };
-      });
-      
+      const cardsWithProductInfo = data.map(catalogCard);
+
       // Фильтруем товары по isActive: показываем только активные (isActive !== false)
       // Если isActive не указан в ответе, загружаем информацию о товарах
       const cardsToFilter = cardsWithProductInfo.filter(card => {
@@ -680,15 +625,11 @@ export default function Catalog() {
           try {
             const productInfoPromises = batch.map(async (productId) => {
               try {
-                const productRes = await fetch(`/api/products/${productId}/details`);
-                if (productRes.ok) {
-                  const productData = await productRes.json();
-                  return {
-                    productId,
-                    isActive: productData.isActive !== undefined ? productData.isActive : true,
-                  };
-                }
-                return { productId, isActive: true }; // По умолчанию считаем активным
+                const productData = await queryClient.fetchQuery({
+                  queryKey: ["catalog", "detail-status", productId],
+                  queryFn: ({ signal }) => apiJson<ProductDetailsDto>(`/api/products/${productId}/details`, { signal }),
+                });
+                return { productId, isActive: productData.isActive !== false };
               } catch (e) {
                 safeWarn(`Failed to load product ${productId} info:`, e);
                 return { productId, isActive: true }; // По умолчанию считаем активным
@@ -721,40 +662,6 @@ export default function Catalog() {
         return true;
       });
       
-      // Сохраняем все товары в sessionStorage для поиска (catalog:all), только если нет фильтров и это первая страница
-      // Проверяем, есть ли активные фильтры
-      const hasFilters = filtersUrlValue && filtersUrlValue.length > 0;
-      if (!hasFilters && pageNumber === 1) {
-        try {
-          // Фильтруем неактивные товары перед сохранением
-          const activeCardsForSearch = cards.filter(card => {
-            if (card.isActive !== undefined) {
-              return card.isActive !== false;
-            }
-            return true;
-          });
-          
-          // Сохраняем полные данные для поиска с картинками, ценами и весом
-          const searchData = activeCardsForSearch.map((card) => ({
-            id: card.id || card.variantId,
-            variantId: card.variantId || card.id,
-            productId: card.productId || card.parentId,
-            displayName: card.displayName || card.title || "Товар",
-            title: card.displayName || card.title || "Товар",
-            price: card.price ?? null,
-            weight: card.weight ?? null,
-            weightLabel: card.weightLabel || (card.weight ? (typeof card.weight === "number" ? `${card.weight} кг` : card.weight) : null),
-            imageUrl: card.imageUrl || card.image || "/korm1.svg",
-            image: card.imageUrl || card.image || "/korm1.svg",
-          }));
-          sessionStorage.setItem("catalog:all", JSON.stringify(searchData));
-          // Отправляем событие для обновления поиска в Header
-          window.dispatchEvent(new Event("catalog:update"));
-        } catch (e) {
-          safeWarn("Failed to save catalog:all to sessionStorage:", e);
-        }
-      }
-      
       // Показываем карточки сразу с правильными imageUrl из API
       // Если imageUrl есть и указывает на API, он будет загружен через loadImagesForCards
       // Если нет, используем fallback
@@ -765,6 +672,7 @@ export default function Catalog() {
       }));
       
       // Показываем карточки сразу
+      if (abortController.signal.aborted) return;
       setProducts(cardsWithImages);
       
       // Затем асинхронно загружаем изображения в фоне (не блокируем UI)
@@ -774,7 +682,7 @@ export default function Catalog() {
       setLoading(false);
     } catch (error) {
       // Игнорируем ошибки отмены запроса
-      if (error.name === 'AbortError') {
+      if (abortController.signal.aborted || error.name === 'AbortError') {
         return;
       }
       
@@ -788,7 +696,7 @@ export default function Catalog() {
         abortControllerRef.current = null;
       }
     }
-  }, [abortControllerRef, loadImagesForCards, ITEMS_PER_PAGE]);
+  }, [abortControllerRef, loadImagesForCards, queryClient]);
 
   // Дебаунсированная версия fetchCards
   const debouncedFetchCards = useCallback((filtersUrlString = "", useCache = true) => {
@@ -802,86 +710,6 @@ export default function Catalog() {
       fetchCards(filtersUrlString, useCache, page);
     }, 300);
   }, [fetchCards, debounceTimerRef]);
-
-  // Загрузка всех товаров для поиска (без фильтров)
-  const loadAllProductsForSearch = useCallback(async () => {
-    // Проверяем, есть ли уже сохраненные товары
-    try {
-      const existing = sessionStorage.getItem("catalog:all");
-      if (existing) {
-        // Если уже есть, не загружаем повторно
-        return;
-      }
-    } catch (e) {
-      // Игнорируем ошибки чтения
-    }
-
-    try {
-      // Загружаем все товары без фильтров
-      const url = `/api/products/cards/search-by-url?filtersUrl=${encodeURIComponent("catalog?")}`;
-      
-      const res = await fetch(url);
-      if (!res.ok) {
-        safeWarn("Failed to load all products for search:", res.status);
-        return;
-      }
-
-      const response = await res.json();
-      
-      // API может возвращать объект с полем content (Spring Data Page) или просто массив
-      const data = Array.isArray(response) ? response : (response?.content || []);
-      
-      if (!Array.isArray(data)) {
-        return;
-      }
-
-      // Фильтруем неактивные товары
-      const activeItems = data.filter(item => {
-        // Если в ответе есть isActive, используем его
-        if (item?.isActive !== undefined) {
-          return item.isActive !== false;
-        }
-        if (item?.productIsActive !== undefined) {
-          return item.productIsActive !== false;
-        }
-        // Если нет информации, оставляем (для обратной совместимости)
-        return true;
-      });
-
-      // Формируем полные данные для поиска с картинками, ценами и весом
-      const searchData = activeItems.map((item) => {
-        // Извлекаем productId из imageUrl, если он есть
-        let productId = item?.productId;
-        if (!productId && item?.imageUrl && item.imageUrl.startsWith("/api/products/")) {
-          const match = item.imageUrl.match(/\/api\/products\/(\d+)\/images\/(\d+)/);
-          if (match) {
-            productId = parseInt(match[1]);
-          }
-        }
-        
-        return {
-          id: item?.id,
-          variantId: item?.id,
-          productId: productId,
-          displayName: item?.displayName || "Товар",
-          title: item?.displayName || "Товар",
-          price: item?.price ?? null,
-          weight: item?.weight ?? null,
-          weightLabel: item?.weightLabel || (item?.weight ? (typeof item.weight === "number" ? `${item.weight} кг` : item.weight) : null),
-          imageUrl: item?.imageUrl || "/korm1.svg",
-          image: item?.imageUrl || "/korm1.svg",
-        };
-      });
-
-      // Сохраняем в sessionStorage
-      sessionStorage.setItem("catalog:all", JSON.stringify(searchData));
-      
-      // Отправляем событие для обновления поиска в Header
-      window.dispatchEvent(new Event("catalog:update"));
-    } catch (e) {
-      safeWarn("Error loading all products for search:", e);
-    }
-  }, []);
 
   // Восстановление фильтров при монтировании (если нет параметров в URL)
   useEffect(() => {
@@ -1219,63 +1047,20 @@ export default function Catalog() {
     };
   }, [loadFilters]);
 
-  // Загрузка всех товаров для поиска при первой загрузке
   useEffect(() => {
-    loadAllProductsForSearch();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Слушатель событий для обновления при изменении фильтров/категорий в админке
-  useEffect(() => {
-    const handleFiltersUpdated = () => {
-      // Очищаем кэш товаров
-      try {
-        sessionStorage.removeItem("catalog:all");
-      } catch (e) {
-        safeWarn("Failed to clear catalog cache:", e);
-      }
-      
-      // Очищаем кэш запросов каталога
-      cacheRef.clear();
-      
-      // Перезагружаем товары с текущими фильтрами (сбрасываем на первую страницу)
-      setPage(1);
-      const queryString = window.location.search || "";
-      fetchCards(queryString, false, 1); // false = не использовать кэш
-      
-      // Перезагружаем все товары для поиска
-      loadAllProductsForSearch();
+    const refreshCatalog = () => {
+      void queryClient.invalidateQueries({ queryKey: ["catalog"], refetchType: "none" });
+      const params = new URLSearchParams(window.location.search);
+      const currentPage = Number(params.get("page")) || 1;
+      void fetchCards(params.toString(), false, currentPage);
     };
-
-    const handleCategoriesUpdated = () => {
-      // Очищаем кэш товаров
-      try {
-        sessionStorage.removeItem("catalog:all");
-      } catch (e) {
-        safeWarn("Failed to clear catalog cache:", e);
-      }
-      
-      // Очищаем кэш запросов каталога
-      cacheRef.clear();
-      
-      // Перезагружаем товары с текущими фильтрами (сбрасываем на первую страницу)
-      setPage(1);
-      const queryString = window.location.search || "";
-      fetchCards(queryString, false, 1); // false = не использовать кэш
-      
-      // Перезагружаем все товары для поиска
-      loadAllProductsForSearch();
-    };
-
-    window.addEventListener("catalog:filters-updated", handleFiltersUpdated);
-    window.addEventListener("catalog:categories-updated", handleCategoriesUpdated);
-
+    window.addEventListener("catalog:filters-updated", refreshCatalog);
+    window.addEventListener("catalog:categories-updated", refreshCatalog);
     return () => {
-      window.removeEventListener("catalog:filters-updated", handleFiltersUpdated);
-      window.removeEventListener("catalog:categories-updated", handleCategoriesUpdated);
+      window.removeEventListener("catalog:filters-updated", refreshCatalog);
+      window.removeEventListener("catalog:categories-updated", refreshCatalog);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [fetchCards, queryClient]);
 
   // первая загрузка: используем то, что уже есть в адресной строке
   useEffect(() => {
@@ -2251,7 +2036,7 @@ export default function Catalog() {
                         productId={product.parentId || product.id}
                         variantId={product.id}
                         image={product.image}
-                        title={product.title ?? product.name ?? "Товар"}
+                        title={product.title}
                         price={`${Number(
                           product.price ?? 0
                         ).toLocaleString()} ₽`}

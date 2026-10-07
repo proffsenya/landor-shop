@@ -20,6 +20,8 @@ export interface VariantCardDto {
   weight: number | null;
   imageUrl: string | null;
   isActive?: boolean;
+  productIsActive?: boolean;
+  weightLabel?: string;
 }
 
 export interface ProductVariantDto {
@@ -29,6 +31,9 @@ export interface ProductVariantDto {
   stock: number | null;
   weight: number | null;
   sku?: string | null;
+  oldPrice?: number | null;
+  scentIds?: { name?: string }[];
+  colorIds?: { name?: string }[];
   isActive?: boolean;
 }
 
@@ -36,6 +41,18 @@ export interface ProductDetailsDto {
   id: ProductId;
   name: string;
   description?: string | null;
+  feedingNote?: string | null;
+  guaranteedIndicators?: string | null;
+  stock?: number;
+  productImageDTOs?: { id: number; url?: string; altText?: string }[];
+  brand?: { name?: string };
+  brandDTO?: { name?: string };
+  countries?: { name?: string }[];
+  countryDTOs?: { name?: string }[];
+  flavorIds?: ({ name?: string } | number)[];
+  flavors?: ({ name?: string } | number)[];
+  productType?: { id?: number; name?: string };
+  productTypeId?: number;
   isActive?: boolean;
   price?: number | null;
   variants?: ProductVariantDto[];
@@ -49,6 +66,11 @@ export interface CartItemDto {
   variantId: VariantId;
   quantity: number;
   priceAtAdded?: number;
+  currentPrice?: number;
+  displayName?: string;
+  imageUrl?: string;
+  availableStock?: number;
+  quantityInStock?: number;
   price?: number;
   stock?: number;
 }

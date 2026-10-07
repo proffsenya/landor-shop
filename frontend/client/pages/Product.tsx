@@ -1,6 +1,6 @@
 "use client";
 
-// client/pages/Product.jsx
+import type { ProductDetailsDto } from "@/api/contracts";
 import { useEffect, useMemo, useState, useCallback, memo } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -273,14 +273,14 @@ async function fetchImageUrl(productId, imageId, token) {
 }
 
 // ------------------ компонент ------------------
-export default function Product() {
+export default function Product({ initialProduct = null }: { initialProduct?: ProductDetailsDto | null }) {
   const { id: productId } = useParams<{ id: string }>();
   const location = useLocation();
   const navigate = useNavigate();
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialProduct);
   const [failed, setFailed] = useState(false);
-  const [product, setProduct] = useState(null);
+  const [product, setProduct] = useState(initialProduct);
 
   // картинки карусели
   const [gallery, setGallery] = useState([]); // [{id, url, isMain, altText}]
@@ -327,6 +327,7 @@ export default function Product() {
 
   // ---------- загрузка детали товара ----------
   useEffect(() => {
+    if (initialProduct?.id === Number(productId)) return;
     let mounted = true;
     (async () => {
       setLoading(true);
@@ -358,7 +359,7 @@ export default function Product() {
     return () => {
       mounted = false;
     };
-  }, [productId]);
+  }, [productId, initialProduct, navigate]);
 
   // ---------- загрузка картинок карусели ----------
   useEffect(() => {
