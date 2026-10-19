@@ -71,7 +71,7 @@ export default function HeroBanner() {
     if (banner.id) {
       return `/api/banners/${banner.id}/image`;
     }
-    return banner.image || "/banner2.svg";
+    return !banner.image || banner.image === "/banner2.svg" ? "/banner2.webp" : banner.image;
   };
 
   if (loading) {
@@ -124,7 +124,7 @@ export default function HeroBanner() {
                       className="object-contain w-full h-full max-w-[95%] max-h-[95%] z-0 pointer-events-none"
                       style={{ objectPosition: 'center' }}
                       onError={(e) => {
-                        e.currentTarget.src = "/banner2.svg";
+                        if (!e.currentTarget.src.endsWith("/banner2.webp")) e.currentTarget.src = "/banner2.webp";
                       }}
                     />
                   </div>
