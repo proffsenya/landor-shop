@@ -7,34 +7,34 @@ import { safeError, safeWarn } from "@/utils/logger";
 // Маппинг slug'ов категорий на изображения и цвета
 const categoryConfig = {
   cat: {
-    image: "/categories/cat1.svg",
+    image: "/categories/cat1.webp",
       bgColor: "#FFF4D8",
     },
   minicat: {
-    image: "/categories/minicat.svg",
+    image: "/categories/minicat.webp",
       bgColor: "#E7F4D8",
   },
   dog: {
-    image: "/categories/dog1.svg",
+    image: "/categories/dog1.webp",
       bgColor: "#FCE4FA",
     },
   minidog: {
-    image: "/categories/minidog1.svg",
+    image: "/categories/minidog1.webp",
       bgColor: "#EFE2E0",
   },
   filler: {
-    image: "/categories/napolnitel.svg",
+    image: "/categories/napolnitel.webp",
     bgColor: "#E4EEF7",
   },
   accessories: {
-    image: "/categories/acs.svg",
+    image: "/categories/acs.webp",
     bgColor: "#f5e3cdff",//f8d5abff
   },
 };
 
 // Значения по умолчанию для категорий без конфигурации
 const defaultConfig = {
-  image: "/categories/cat1.svg",
+  image: "/categories/cat1.webp",
   bgColor: "#FFF4D8",
 };
 
@@ -173,6 +173,10 @@ export default function Categories() {
               >
                 <img
                   src={category.image}
+                  loading="lazy"
+                  decoding="async"
+                  width={167}
+                  height={167}
                   alt={category.name}
                   className="object-cover w-full h-full rounded-full"
                 />
