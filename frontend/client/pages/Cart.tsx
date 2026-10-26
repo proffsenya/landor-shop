@@ -1,7 +1,8 @@
 "use client";
 
-// client/pages/Cart.jsx
-import { useEffect, useMemo, useState, useCallback } from "react";
+import { apiJson, ApiError } from "@/api/http";
+import type { CartDto } from "@/api/contracts";
+import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BreadcrumbNav from "@/components/BreadcrumbNav";
@@ -56,7 +57,7 @@ const pluralGoods = (n) =>
   n === 1 ? "товар" : n > 1 && n < 5 ? "товара" : "товаров";
 
 // Приводим ответ бэкенда к виду, понятному UI
-const mapCartResponse = (data) => {
+const mapCartResponse = (data: CartDto) => {
   const items = Array.isArray(data?.cartItems) ? data.cartItems : [];
   return items.map((row) => ({
     id: String(row?.id), // стабильный ключ строки = cartItem.id
@@ -72,11 +73,27 @@ const mapCartResponse = (data) => {
   }));
 };
 
+type CartOperation = "quantity" | "remove" | "checkout";
+
 export default function Cart() {
   const authToken = getAuthToken();
   const cartKey = STORAGE_CART(authToken);
 
-  const [items, setItems] = useState([]);
+  const [items, setItems] = useState<ReturnType<typeof mapCartResponse>>([]);
+  const activeOperation = useRef<CartOperation | null>(null);
+  const [operation, setOperation] = useState<CartOperation | null>(null);
+
+  function beginOperation(next: CartOperation) {
+    if (activeOperation.current) return false;
+    activeOperation.current = next;
+    setOperation(next);
+    return true;
+  }
+
+  function finishOperation() {
+    activeOperation.current = null;
+    setOperation(null);
+  }
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -255,91 +272,41 @@ export default function Cart() {
     }
   }
 
-  // ---- изменение количества товара на бэке ----
-  const changeQuantityOnServer = async (item, direction /* "inc" | "dec" */) => {
-    const vId = Number(item.variantId);
-    if (!Number.isFinite(vId)) {
-      safeWarn("[cart] нет variantId у позиции", item);
-      return { ok: false, error: null };
+  async function changeQuantity(id: string, direction: "inc" | "dec") {
+    const item = items.find((row) => row.id === id);
+    if (!item || !Number.isSafeInteger(item.variantId) || (direction === "dec" && item.quantity <= 1)) return;
+    if (direction === "inc" && item.stock > 0 && item.quantity >= item.stock) {
+      showToast(`В наличии только ${item.stock} шт.`);
+      return;
     }
-
-    const headers: Record<string, string> = {
-      "Content-Type": "application/json",
-      ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
-    };
-
-    const url = `/api/cart/${encodeURIComponent(vId)}/${direction}`;
-
+    if (!beginOperation("quantity")) return;
     try {
-      const res = await fetch(url, { method: "POST", headers });
-      if (res.ok) return { ok: true, error: null };
-
-      const errorText = await safeText(res);
-      let errorMessage = null;
-      
-      // Проверка на ошибку превышения количества
-      if (res.status === 400 || res.status === 422) {
-        // Используем утилиту для преобразования ошибки в понятное сообщение
-        errorMessage = await handleApiError(res, "изменение количества", "товар");
-      }
-      
-      // Для ошибок сервера показываем понятное сообщение
-      if (res.status >= 500 && !errorMessage) {
-        errorMessage = "Ошибка сервера. Попробуйте позже";
-      }
-
-      safeWarn(url, res.status, errorText);
-      return { ok: false, error: errorMessage };
-    } catch (e) {
-      safeWarn(url, e);
-      return { ok: false, error: "Ошибка соединения. Попробуйте позже" };
-    }
-  };
-
-  const handleIncrease = async (id) => {
-    const item = items.find((i) => i.id === id);
-    if (!item) return;
-
-    // Проверка количества в наличии перед увеличением
-    const currentStock = Number(item.stock) || 0;
-    if (currentStock > 0 && item.quantity >= currentStock) {
-      showToast(`В наличии только ${currentStock} шт.`, 3000);
-      return;
-    }
-
-    const result = await changeQuantityOnServer(item, "inc");
-    if (!result.ok) {
-      if (result.error) {
-        showToast(result.error, 5000, "error");
-        // Если ошибка связана с количеством, обновляем корзину для получения актуального stock
-        if (result.error.includes("наличи") || result.error.includes("количеств") || result.error.includes("stock")) {
-          fetchCart();
-        }
+      const data = await apiJson<CartDto>(`/api/cart/${item.variantId}/${direction}`, {
+        method: "POST", headers: { Authorization: `Bearer ${authToken}` },
+      });
+      if (!Array.isArray(data?.cartItems)) throw new Error("Не удалось получить количество из корзины.");
+      const updated = mapCartResponse(data);
+      const liveIds = new Set(updated.map((row) => row.id));
+      setItems((previous) => updated.map((row) => {
+        const old = previous.find((entry) => entry.id === row.id);
+        return { ...row, stock: row.stock || old?.stock || 0 };
+      }));
+      setSelected((previous) => new Set([...previous].filter((id) => liveIds.has(String(id)))));
+      saveSet(cartKey, new Set(updated.map((row) => String(row.variantId))));
+      window.dispatchEvent(new Event("cart:update"));
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        setAuthToastMessage("Для изменения корзины необходимо авторизоваться");
+        setShowAuthToast(true);
+      } else if (error instanceof ApiError && [400, 422].includes(error.status)) {
+        showToast(error.message || "Товара недостаточно в наличии", 3000, "error");
       } else {
-        showToast("Не удалось увеличить количество", 3000, "error");
+        showToast("Не удалось изменить количество. Повторите попытку.", 3000, "error");
       }
-      return;
+    } finally {
+      finishOperation();
     }
-    // При успехе обновляем количество локально
-    // Stock будет обновлен при следующей загрузке корзины или при ошибке
-    updateQuantity(id, item.quantity + 1);
-  };
-
-  const handleDecrease = async (id) => {
-    const item = items.find((i) => i.id === id);
-    if (!item || item.quantity <= 1) return;
-
-    const result = await changeQuantityOnServer(item, "dec");
-    if (!result.ok) {
-      if (result.error) {
-        showToast(result.error, 5000, "error");
-      } else {
-        showToast("Не удалось уменьшить количество", 3000, "error");
-      }
-      return;
-    }
-    updateQuantity(id, item.quantity - 1);
-  };
+  }
 
   // ---- локальные действия (оптимистично) ----
   const toggleAll = () => {
@@ -354,41 +321,42 @@ export default function Cart() {
       return next;
     });
   };
-  const updateQuantity = (id, n) => {
-    if (n < 1) return;
-    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, quantity: n } : i)));
-  };
-
   const removeItem = async (id) => {
     const item = items.find((x) => x.id === id);
-    if (!item) return;
+    if (!item || !beginOperation("remove")) return;
+    const wasSelected = selected.has(id);
+    try {
 
-    // оптимистично скрываем конкретную строку
-    setItems((prev) => prev.filter((i) => i.id !== id));
-    setSelected((prev) => {
-      const next = new Set(prev);
-      next.delete(id);
-      return next;
-    });
+      // оптимистично скрываем конкретную строку
+      setItems((prev) => prev.filter((i) => i.id !== id));
+      setSelected((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
 
-    const ok = await apiRemoveCartItem(item);
+      const ok = await apiRemoveCartItem(item);
 
-    if (ok) {
-      showToast("Товар удалён из корзины");
+      if (ok) {
+        showToast("Товар удалён из корзины");
 
-      // обновляем локальный список variantId в корзине (для кнопок «В корзину»)
-      if (Number.isFinite(item.variantId)) {
-        const setCart = loadSet(cartKey);
-        setCart.delete(String(item.variantId));
-        saveSet(cartKey, setCart);
+        // обновляем локальный список variantId в корзине (для кнопок «В корзину»)
+        if (Number.isFinite(item.variantId)) {
+          const setCart = loadSet(cartKey);
+          setCart.delete(String(item.variantId));
+          saveSet(cartKey, setCart);
+        }
+
+        // сообщим хедеру, чтобы обновил бейдж
+        window.dispatchEvent(new Event("cart:update"));
+      } else {
+        // откат
+        setItems((prev) => [item, ...prev]);
+        if (wasSelected) setSelected((prev) => new Set([...prev, id]));
+        showToast("Не получилось удалить. Повторите позже");
       }
-
-      // сообщим хедеру, чтобы обновил бейдж
-      window.dispatchEvent(new Event("cart:update"));
-    } else {
-      // откат
-      setItems((prev) => [item, ...prev]);
-      showToast("Не получилось удалить. Повторите позже");
+    } finally {
+      finishOperation();
     }
   };
 
@@ -684,22 +652,23 @@ export default function Cart() {
                             <div className="flex justify-center">
                               <div className="flex items-center justify-between w-[120px] h-[38px] border border-[#1E1E1E] rounded-full text-[16px]">
                                 <button
-                                  onClick={() => handleIncrease(i.id)}
-                                  disabled={i.stock > 0 && i.quantity >= i.stock}
+                                  aria-label="Увеличить количество"
+                                  onClick={() => changeQuantity(i.id, "inc")}
+                                  disabled={operation !== null || (i.stock > 0 && i.quantity >= i.stock)}
                                   className={`w-10 text-lg leading-none ${
                                     i.stock > 0 && i.quantity >= i.stock
                                       ? "opacity-50 cursor-not-allowed"
                                       : "hover:opacity-70"
                                   }`}
-                                  aria-label="Увеличить"
                                 >
                                   +
                                 </button>
                                 <span>{i.quantity}</span>
                                 <button
-                                  onClick={() => handleDecrease(i.id)}
+                                  aria-label="Уменьшить количество"
+                                  disabled={operation !== null || i.quantity <= 1}
+                                  onClick={() => changeQuantity(i.id, "dec")}
                                   className="w-10 text-lg leading-none hover:opacity-70"
-                                  aria-label="Уменьшить"
                                 >
                                   –
                                 </button>
@@ -712,6 +681,7 @@ export default function Cart() {
 
                             <div className="flex justify-center">
                               <button
+                                disabled={operation !== null}
                                 onClick={() => removeItem(i.id)}
                                 className="hover:opacity-70"
                                 aria-label="Удалить"
@@ -770,22 +740,23 @@ export default function Cart() {
                               <div className="flex items-center">
                                 <div className="flex items-center justify-between w-[110px] h-[36px] border border-[#1E1E1E] rounded-full text-[16px]">
                                   <button
-                                    onClick={() => handleIncrease(i.id)}
-                                    disabled={i.stock > 0 && i.quantity >= i.stock}
+                                    aria-label="Увеличить количество"
+                                    onClick={() => changeQuantity(i.id, "inc")}
+                                    disabled={operation !== null || (i.stock > 0 && i.quantity >= i.stock)}
                                     className={`w-10 text-lg leading-none ${
                                       i.stock > 0 && i.quantity >= i.stock
                                         ? "opacity-50 cursor-not-allowed"
                                         : "hover:opacity-70"
                                     }`}
-                                    aria-label="Увеличить"
                                   >
                                     +
                                   </button>
                                   <span>{i.quantity}</span>
                                   <button
-                                    onClick={() => handleDecrease(i.id)}
+                                    aria-label="Уменьшить количество"
+                                  disabled={operation !== null || i.quantity <= 1}
+                                  onClick={() => changeQuantity(i.id, "dec")}
                                     className="w-10 text-lg leading-none"
-                                    aria-label="Уменьшить"
                                   >
                                     –
                                   </button>
@@ -797,7 +768,8 @@ export default function Cart() {
                                   {fmtMoney(i.price * i.quantity)}
                                 </div>
                                 <button
-                                  onClick={() => removeItem(i.id)}
+                                  disabled={operation !== null}
+                                onClick={() => removeItem(i.id)}
                                   className="p-2 rounded hover:bg-gray-100"
                                   aria-label="Удалить"
                                 >

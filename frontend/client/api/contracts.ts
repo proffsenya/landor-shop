@@ -68,6 +68,8 @@ export interface CartItemDto {
   priceAtAdded?: number;
   currentPrice?: number;
   displayName?: string;
+  productName?: string;
+  weightLabel?: string;
   imageUrl?: string;
   availableStock?: number;
   quantityInStock?: number;
