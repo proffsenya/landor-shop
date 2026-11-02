@@ -1,7 +1,7 @@
 "use client";
 
-import { apiJson, ApiError } from "@/api/http";
-import type { CartDto } from "@/api/contracts";
+import { apiJson, ApiError, jsonResponse } from "@/api/http";
+import type { CartDto, CreateOrderDto, OrderDto } from "@/api/contracts";
 import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -404,6 +404,7 @@ export default function Cart() {
       return;
     }
 
+    if (!beginOperation("checkout")) return;
     try {
       // Получаем cartItemIds выбранных товаров
       const selectedItems = items.filter((i) => selected.has(i.id));
@@ -467,7 +468,7 @@ export default function Cart() {
       
       const apiDeliveryMethod = deliveryMethodMap[deliveryMethod] || "Доставка курьером для Москвы и МО";
 
-      const requestBody = {
+      const requestBody: CreateOrderDto = {
         cartItemIds: cartItemIds,
         billingAddress: billingAddress,
         shippingAddress: shippingAddress,
@@ -502,19 +503,15 @@ export default function Cart() {
         throw new Error(errorMessage);
       }
 
-      await response.json();
-      
-      showToast("Заказ успешно оформлен!");
-      
-      // Можно перенаправить на страницу заказа или обновить корзину
-      // Например, перезагрузить корзину
-      setTimeout(() => {
-        fetchCart();
-      }, 1500);
-
+      const order = await jsonResponse<OrderDto>(response);
+      await fetchCart();
+      window.dispatchEvent(new Event("cart:update"));
+      showToast(order?.id ? `Заказ №${order.id} оформлен` : "Заказ успешно оформлен!", 5000);
     } catch (error) {
       safeError("Error creating order:", error);
       showToast(error.message || "Не удалось оформить заказ. Попробуйте позже.", 5000, "error");
+    } finally {
+      finishOperation();
     }
   };
 
@@ -1013,9 +1010,11 @@ export default function Cart() {
                     
                     <button
                       onClick={onPay}
+                      disabled={operation !== null}
+                      aria-busy={operation === "checkout"}
                       className="w-full h-[48px] sm:h-[50px] rounded bg-[#6F2A2B] text-white text-[15px] sm:text-[16px] hover:bg-[#5a2223]"
                     >
-                      Заказать
+                      {operation === "checkout" ? "Оформляем заказ…" : "Заказать"}
                     </button>
                   </div>
                 </div>
