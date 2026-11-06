@@ -4,6 +4,8 @@ import { catalogProductId } from "@/api/contracts";
 import { shopSiteOrigin } from "@/api/server";
 import { getCatalogPage } from "@/api/storefront";
 
+export const dynamic = "force-dynamic";
+
 const pages = ["", "/catalog", "/about", "/cooperation", "/breeders", "/howtoorder",
   "/deliverypayment", "/exchangereturn", "/licenses", "/privacy-policy"];
 
