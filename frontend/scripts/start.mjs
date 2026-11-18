@@ -1,4 +1,6 @@
-import { cpSync, existsSync } from "node:fs";
+import { existsSync, symlinkSync } from "node:fs";
+import { resolve } from "node:path";
+import { loadEnvFile } from "node:process";
 import { fileURLToPath } from "node:url";
 
 const frontend = new URL("../", import.meta.url);
@@ -9,8 +11,15 @@ if (!existsSync(entry)) {
   process.exit(1);
 }
 
-cpSync(new URL("public/", frontend), new URL("public/", standalone), { recursive: true });
-cpSync(new URL(".next/static/", frontend), new URL(".next/static/", standalone), { recursive: true });
+for (const name of [".env.local", ".env"]) {
+  const env = new URL(name, frontend);
+  if (existsSync(env)) loadEnvFile(fileURLToPath(env));
+}
+for (const name of ["public", ".next/static"]) {
+  const source = resolve(fileURLToPath(new URL(name, frontend)));
+  const destination = resolve(fileURLToPath(new URL(name, standalone)));
+  if (!existsSync(destination)) symlinkSync(source, destination, process.platform === "win32" ? "junction" : "dir");
+}
 process.env.PORT ??= "8081";
 process.env.HOSTNAME = process.env.SHOP_HOST || "127.0.0.1";
 process.chdir(fileURLToPath(standalone));

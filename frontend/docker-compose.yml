@@ -1,12 +1,12 @@
-# Docker Compose для фронтенда
-# Запускать из директории frontend: docker-compose up --build
 services:
   frontend:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: landor-frontend
+    build: .
+    entrypoint: ["node", "/app/server.js"]
+    environment:
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      SHOP_API_URL: "${SHOP_API_URL:-http://host.docker.internal:8080}"
     ports:
-      - "3000:80"
-    restart: unless-stopped
-
+      - "3000:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
