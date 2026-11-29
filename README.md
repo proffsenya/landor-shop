@@ -56,3 +56,5 @@ docker-compose up -d --build
 - `main` - основная ветка
 - `frontend` - ветка фронтенда
 - `backend` - ветка бэкенда
+
+Текущая версия фронтенда и команды запуска описаны в [frontend/README.md](frontend/README.md).
