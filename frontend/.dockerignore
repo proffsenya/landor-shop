@@ -22,6 +22,9 @@ docker-compose.yaml
 docker-compose.*.yml
 docker-compose.*.yaml
 
-# Package manager files - Docker uses npm, local uses pnpm
-pnpm-lock.yaml
 
+
+.next
+playwright-report
+test-results
+*.tsbuildinfo
